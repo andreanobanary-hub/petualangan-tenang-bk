@@ -1,1387 +1,918 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Petualangan Tenang: Misi Kontrol Emosi - Media BK SMP</title>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: manipulation;
-        }
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #132a3e 0%, #1e3c58 50%, #0f2027 100%);
-            color: #ffffff;
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-        }
-        .pixel-font {
-            font-family: 'Press Start 2P', monospace;
-        }
-        #game-wrapper {
-            position: relative;
-            width: 100%;
-            max-width: 960px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 8px 12px;
-        }
-        #canvas-container {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            background-color: #67c5ff;
-            border: 4px solid #e2e8f0;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            image-rendering: pixelated;
-        }
-        /* HUD */
-        .hud {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 8px 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            pointer-events: none;
-            text-shadow: 2px 2px 0 #0f172a;
-            font-size: clamp(8px, 1.5vw, 11px);
-            z-index: 10;
-        }
-        .hud-group {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-        #mute-btn {
-            pointer-events: auto;
-            background: rgba(15, 23, 42, 0.65);
-            border: 2px solid #f8fafc;
-            border-radius: 8px;
-            color: #fff;
-            padding: 5px 9px;
-            font-size: clamp(10px, 1.6vw, 14px);
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
-        #mute-btn:active {
-            transform: scale(0.92);
-        }
-        /* Overlay Umum */
-        .overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.84);
-            backdrop-filter: blur(4px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 16px;
-            z-index: 20;
-            overflow-y: auto;
-        }
-        .hidden {
-            display: none !important;
-        }
-        .retro-btn {
-            font-family: 'Press Start 2P', monospace;
-            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-            color: #fff;
-            border: 3px solid #fff;
-            border-radius: 10px;
-            padding: 11px 20px;
-            font-size: clamp(9px, 1.8vw, 12px);
-            cursor: pointer;
-            box-shadow: 0 5px 0 #0369a1, 0 8px 16px rgba(0,0,0,0.4);
-            transition: transform 0.08s, box-shadow 0.08s;
-            margin-top: 12px;
-        }
-        .retro-btn:hover {
-            filter: brightness(1.08);
-        }
-        .retro-btn:active {
-            transform: translateY(3px);
-            box-shadow: 0 2px 0 #0369a1;
-        }
-        .retro-btn-gold {
-            background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
-            color: #1e293b;
-            box-shadow: 0 5px 0 #a16207, 0 8px 16px rgba(0,0,0,0.4);
-        }
-        .retro-btn-gold:active {
-            box-shadow: 0 2px 0 #a16207;
-        }
-        /* Modal Refleksi / Kuis */
-        .quiz-card {
-            background: #f8fafc;
-            color: #0f172a;
-            border: 4px solid #38bdf8;
-            border-radius: 14px;
-            padding: 16px 20px;
-            max-width: 520px;
-            width: 95%;
-            text-align: left;
-            box-shadow: 0 16px 36px rgba(0,0,0,0.5);
-        }
-        .quiz-opt {
-            display: block;
-            width: 100%;
-            text-align: left;
-            background: #e0f2fe;
-            color: #0c4a6e;
-            border: 2px solid #7dd3fc;
-            border-radius: 8px;
-            padding: 8px 12px;
-            margin-top: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.15s, transform 0.1s;
-        }
-        .quiz-opt:hover {
-            background: #bae6fd;
-        }
-        .quiz-opt.correct {
-            background: #bbf7d0;
-            border-color: #22c55e;
-            color: #14532d;
-        }
-        .quiz-opt.wrong {
-            background: #fecaca;
-            border-color: #ef4444;
-            color: #7f1d1d;
-        }
-        /* Kontrol Sentuh */
-        .touch-controls {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 10px;
-            padding: 0 6px;
-        }
-        .dpad {
-            display: flex;
-            gap: 12px;
-        }
-        .ctrl-btn {
-            width: 58px;
-            height: 58px;
-            border-radius: 50%;
-            background: linear-gradient(145deg, #334155, #1e293b);
-            border: 3px solid rgba(255, 255, 255, 0.8);
-            color: #fff;
-            font-size: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 5px 0 #0f172a;
-            cursor: pointer;
-            transition: transform 0.05s, box-shadow 0.05s;
-        }
-        .ctrl-btn.active, .ctrl-btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 1px 0 #0f172a;
-            background: linear-gradient(145deg, #38bdf8, #0284c7);
-        }
-        .jump-btn {
-            width: 76px;
-            height: 76px;
-            font-family: 'Press Start 2P', monospace;
-            font-size: 9px;
-            background: linear-gradient(145deg, #10b981, #047857);
-            box-shadow: 0 5px 0 #064e3b;
-        }
-        .jump-btn.active, .jump-btn:active {
-            background: linear-gradient(145deg, #34d399, #059669);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petualangan Tenang: Misi Kontrol Emosi - BK SMPN 2 Pekuncen</title>
+  <style>
+    :root {
+      --bg-sky: #60a5fa;
+      --bg-sky-bottom: #bae6fd;
+      --ui-bg: rgba(15, 23, 42, 0.85);
+      --accent: #facc15;
+      --calm: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      width: 100%;
+      max-width: 900px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #1e293b;
+      border-bottom: 2px solid #334155;
+    }
+
+    .title-box h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .title-box p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .hud {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      background: #0f172a;
+      border: 1px solid #475569;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    button.icon-btn {
+      background: #334155;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    #game-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(180deg, var(--bg-sky), var(--bg-sky-bottom));
+      overflow: hidden;
+      border-left: 2px solid #334155;
+      border-right: 2px solid #334155;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--ui-bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h2 {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 1.5rem;
+    }
+
+    .overlay p {
+      max-width: 520px;
+      margin: 6px 0;
+      line-height: 1.45;
+      color: #e2e8f0;
+      font-size: 0.92rem;
+    }
+
+    .btn-primary {
+      margin-top: 14px;
+      background: var(--calm);
+      color: #052e16;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #15803d;
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #15803d;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 460px;
+      margin-top: 10px;
+    }
+
+    .quiz-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #64748b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    .quiz-btn:hover {
+      background: #334155;
+      border-color: var(--accent);
+    }
+
+    .touch-controls {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #1e293b;
+      border-top: 2px solid #334155;
+      gap: 10px;
+    }
+
+    .dpad {
+      display: flex;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      width: 64px;
+      height: 52px;
+      border-radius: 12px;
+      border: 2px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.jump {
+      width: 118px;
+      background: #2563eb;
+      border-color: #60a5fa;
+      font-size: 0.95rem;
+    }
+
+    .ctrl-btn:active {
+      background: #334155;
+      transform: scale(0.96);
+    }
+
+    footer {
+      width: 100%;
+      max-width: 900px;
+      text-align: center;
+      padding: 10px 14px 16px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+  </style>
 </head>
 <body>
 
-<div id="game-wrapper">
-    <!-- Bar Atas -->
-    <div class="w-full flex flex-wrap justify-between items-center gap-2 mb-2 px-1">
-        <span class="pixel-font text-[10px] sm:text-xs text-sky-300">PETUALANGAN TENANG</span>
-        <span class="text-[11px] sm:text-xs text-slate-200 hidden sm:inline">
-            Keyboard: <strong>A/D</strong> atau <strong>Panah</strong> &bull; <strong>Spasi/W/Atas</strong>: Lompat
-        </span>
+  <header>
+    <div class="title-box">
+      <h1>Petualangan Tenang: Misi Kontrol Emosi</h1>
+      <p>Media Bimbingan Konseling Interaktif • SMP Negeri 2 Pekuncen</p>
+    </div>
+    <div class="hud">
+      <div class="badge" id="hud-level">Level 1/2</div>
+      <div class="badge" id="hud-score">Skor: 0</div>
+      <div class="badge" id="hud-lives">😌😌😌</div>
+      <button class="icon-btn" id="btn-mute" title="Suara">🔊</button>
+    </div>
+  </header>
+
+  <div id="game-wrap">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+    <!-- Menu Awal -->
+    <div id="screen-start" class="overlay">
+      <h2>Petualangan Tenang</h2>
+      <p>Bantu siswa SMP menjaga ketenangan! Kumpulkan koin, sundul kotak <strong>?</strong> untuk membuka tips kontrol emosi, dan lompati <strong>Si Marah</strong>, <strong>Si Panik</strong>, serta <strong>Pikiran Negatif</strong> untuk mengubahnya menjadi gelembung tenang.</p>
+      <p style="font-size:0.82rem;color:#93c5fd;">Kontrol: <strong>A / D</strong> atau Panah Kiri/Kanan • <strong>Spasi / W / Atas</strong> untuk Lompat</p>
+      <button class="btn-primary" id="btn-start">MULAI PETUALANGAN</button>
     </div>
 
-    <!-- Area Game Utama -->
-    <div id="canvas-container">
-        <canvas id="gameCanvas"></canvas>
-
-        <!-- HUD -->
-        <div class="hud pixel-font">
-            <div class="hud-group">
-                <div>KETENANGAN<br><span id="ui-score" class="text-yellow-300">00000</span></div>
-                <div>BINTANG<br><span id="ui-coins" class="text-emerald-300">00</span></div>
-                <div>MISI<br><span id="ui-level" class="text-sky-200">1: KESADARAN</span></div>
-            </div>
-            <div class="hud-group">
-                <div class="text-right">HATI<br><span id="ui-lives" class="text-rose-400">😌😌😌</span></div>
-                <button id="mute-btn" title="Matikan/Nyalakan Suara">🔊</button>
-            </div>
-        </div>
-
-        <!-- Overlay Mulai -->
-        <div id="start-overlay" class="overlay">
-            <span class="inline-block bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-[10px] sm:text-xs font-semibold px-3 py-1 rounded-full mb-2">
-                Media Layanan Bimbingan Konseling (BK) SMP
-            </span>
-            <h1 class="pixel-font text-yellow-300 text-sm sm:text-2xl mb-3 leading-relaxed drop-shadow-[3px_3px_0_#000]">
-                PETUALANGAN TENANG:<br>MISI KONTROL EMOSI
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-100 max-w-lg leading-relaxed mb-2">
-                Bantu <strong>Laskar Tenang</strong> melewati rintangan emosi menuju <strong>Zona Tenang</strong>.
-                Sundul kotak <strong>(?)</strong> untuk belajar strategi kontrol emosi, kumpulkan <strong>Bintang Tenang</strong>,
-                dan redam <em>Si Marah</em>, <em>Si Panik</em>, serta <em>Pikiran Negatif</em> dengan lompatan lembut!
-            </p>
-            <button id="start-btn" class="retro-btn retro-btn-gold">MULAI MISI</button>
-        </div>
-
-        <!-- Overlay Kotak Refleksi / Mini-Quiz Kontrol Emosi -->
-        <div id="quiz-overlay" class="overlay hidden">
-            <div class="quiz-card">
-                <div class="flex items-center justify-between mb-2">
-                    <span id="quiz-badge" class="bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-1 rounded-full">
-                        💡 Kotak Refleksi BK
-                    </span>
-                    <span class="text-xs font-bold text-amber-600">+100 Skor Ketenangan</span>
-                </div>
-                <h3 id="quiz-title" class="font-bold text-base text-slate-800 mb-1"></h3>
-                <p id="quiz-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-2"></p>
-                <div id="quiz-options"></div>
-                <div id="quiz-feedback" class="hidden mt-3 p-2.5 rounded-lg text-xs sm:text-sm font-medium"></div>
-                <button id="quiz-continue-btn" class="hidden w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg text-sm cursor-pointer">
-                    Lanjutkan Perjalanan ➜
-                </button>
-            </div>
-        </div>
-
-        <!-- Overlay Level Selesai -->
-        <div id="level-clear-overlay" class="overlay hidden">
-            <h2 class="pixel-font text-emerald-300 text-sm sm:text-xl mb-3 drop-shadow-[2px_2px_0_#000]">
-                ZONA TENANG TERCAPAI!
-            </h2>
-            <p id="clear-stats" class="text-xs sm:text-sm text-yellow-200 leading-relaxed mb-2"></p>
-            <p class="text-xs text-slate-200 max-w-md mb-2">
-                Hebat! Kamu sudah berhasil melalui <strong>Level 1: Jalur Kesadaran</strong>.
-                Siap menghadapi <strong>Level 2: Tantangan Relasi</strong>?
-            </p>
-            <button id="next-level-btn" class="retro-btn retro-btn-gold">LANJUT KE LEVEL 2</button>
-        </div>
-
-        <!-- Overlay Refleksi Akhir (ARKA Sederhana) / Menang -->
-        <div id="victory-overlay" class="overlay hidden">
-            <div class="quiz-card max-w-xl">
-                <div class="text-center mb-2">
-                    <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">
-                        🎉 Misi Selesai!
-                    </span>
-                    <h2 class="pixel-font text-sky-700 text-xs sm:text-base mt-2">
-                        SELAMAT, LASKAR TENANG!
-                    </h2>
-                    <p id="victory-stats" class="text-xs sm:text-sm font-semibold text-slate-700 mt-1"></p>
-                </div>
-
-                <div class="bg-sky-50 border border-sky-200 rounded-lg p-3 mt-2 text-xs sm:text-sm text-slate-700">
-                    <p class="font-bold text-sky-900 mb-1">📝 Refleksi Akhir (ARKA):</p>
-                    <p class="mb-2">
-                        1. Strategi kontrol emosi apa yang paling berguna bagimu saat menghadapi rasa marah atau panik di sekolah?
-                    </p>
-                    <textarea id="reflection-input" rows="2" placeholder="Contoh: Aku akan tarik napas dalam 4-7-8 dan jeda 5 detik sebelum menjawab teman..." class="w-full p-2 border border-sky-300 rounded-md text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400"></textarea>
-                    <p id="reflection-saved" class="hidden text-emerald-700 font-semibold text-xs mt-1">
-                        ✓ Refleksimu tercatat! Hebat, terus praktikkan di sekolah ya.
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap justify-center gap-2 mt-3">
-                    <button id="save-reflection-btn" class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-4 rounded-lg text-xs cursor-pointer">
-                        Simpan Refleksi
-                    </button>
-                    <button id="play-again-win-btn" class="retro-btn retro-btn-gold !mt-0 !py-2 !px-4 !text-[10px]">
-                        MAIN LAGI
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Overlay Game Over / Istirahat Sejenak -->
-        <div id="gameover-overlay" class="overlay hidden">
-            <h2 class="pixel-font text-rose-400 text-sm sm:text-xl mb-3 drop-shadow-[2px_2px_0_#000]">
-                TARIK NAPAS DULU YA...
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-200 max-w-md mb-2">
-                Tidak apa-apa jika emosi sempat meluap. Setiap orang sedang belajar mengelola perasaannya. Yuk coba lagi dengan lebih tenang!
-            </p>
-            <p id="gameover-stats" class="text-xs sm:text-sm text-yellow-200 font-semibold mb-2"></p>
-            <button id="retry-btn" class="retro-btn retro-btn-gold">MAIN LAGI</button>
-        </div>
+    <!-- Modal Kuis Refleksi Emosi -->
+    <div id="screen-quiz" class="overlay hidden">
+      <h2 id="quiz-title">Kotak Refleksi Emosi</h2>
+      <p id="quiz-question"></p>
+      <div class="quiz-options" id="quiz-options"></div>
+      <p id="quiz-feedback" style="font-weight:700;margin-top:10px;"></p>
     </div>
 
-    <!-- Kontrol Sentuh (D-Pad & Tombol Lompat) -->
-    <div class="touch-controls">
-        <div class="dpad">
-            <button id="btn-left" class="ctrl-btn" aria-label="Kiri">◀</button>
-            <button id="btn-right" class="ctrl-btn" aria-label="Kanan">▶</button>
-        </div>
-        <div>
-            <button id="btn-jump" class="ctrl-btn jump-btn" aria-label="Lompat">LOMPAT</button>
-        </div>
+    <!-- Level Selesai -->
+    <div id="screen-level-clear" class="overlay hidden">
+      <h2>Zona Tenang Tercapai!</h2>
+      <p id="level-clear-msg">Hebat! Kamu berhasil mengendalikan emosi dan melewati tantangan level ini.</p>
+      <button class="btn-primary" id="btn-next-level">LEVEL BERIKUTNYA</button>
     </div>
 
-    <!-- Footer Kredit Guru BK (Opsional / Kustomisasi) -->
-    <footer class="w-full text-center text-[11px] text-slate-300/80 mt-2 px-2">
-        Media Layanan Bimbingan &amp; Konseling (BK) SMP &bull; Tema: Kontrol Emosi &bull;
-        <span class="text-sky-200">Kredit: Guru BK SMP [Nama Sekolah Anda]</span>
-    </footer>
-</div>
+    <!-- Menang / Refleksi ARKA -->
+    <div id="screen-win" class="overlay hidden">
+      <h2>Misi Selesai! Kamu Hebat!</h2>
+      <p id="win-score"></p>
+      <p style="font-size:0.86rem;background:#1e293b;padding:10px 14px;border-radius:10px;border:1px solid #475569;text-align:left;max-width:540px;">
+        <strong>Refleksi ARKA:</strong><br/>
+        • <strong>Aktivitas:</strong> Apa tantangan emosi paling sulit yang kamu temui?<br/>
+        • <strong>Refleksi:</strong> Bagaimana perasaanmu saat berhasil meredamnya?<br/>
+        • <strong>Konseptualisasi:</strong> Teknik apa (napas 4-7-8, jeda 5 detik, bicara baik) yang paling cocok untukmu?<br/>
+        • <strong>Aplikasi:</strong> Kapan kamu akan mempraktikkannya di kelas atau di rumah?
+      </p>
+      <button class="btn-primary" id="btn-play-again">MAIN LAGI</button>
+    </div>
 
-<script>
-// ============================================================================
-// SISTEM AUDIO RETRO 8-BIT (Web Audio API)
-// ============================================================================
-class RetroAudio {
-    constructor() {
-        this.ctx = null;
-        this.muted = false;
+    <!-- Game Over -->
+    <div id="screen-gameover" class="overlay hidden">
+      <h2 style="color:#f87171;">Perlu Jeda Sejenak</h2>
+      <p>Tidak apa-apa! Tarik napas dalam-dalam lewat hidung, tahan 4 detik, lalu hembuskan pelan. Kamu bisa mencoba lagi.</p>
+      <button class="btn-primary" id="btn-retry">MAIN LAGI</button>
+    </div>
+  </div>
+
+  <div class="touch-controls">
+    <div class="dpad">
+      <button class="ctrl-btn" id="btn-left">◀</button>
+      <button class="ctrl-btn" id="btn-right">▶</button>
+    </div>
+    <button class="ctrl-btn jump" id="btn-jump">LOMPAT</button>
+  </div>
+
+  <footer>
+    <strong>Layanan Bimbingan Konseling (BK) SMP Negeri 2 Pekuncen</strong> • Kab. Banyumas<br/>
+    Guru BK: <strong>Andriyono, S.Pd</strong> (NIP 19800222 200501 1 007) •
+    Kepala Sekolah: <strong>Ani Nurhayati, S.Pd., M.Pd</strong> (NIP 19800419 200604 2 005)
+  </footer>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Opsional: Sprite sheet eksternal (letakkan di ./assets/siswa-smp-sheet.png pada repo GitHub)
+    const playerSprite = new Image();
+    playerSprite.src = "./assets/siswa-smp-sheet.png";
+
+    // UI Elements
+    const hudLevel = document.getElementById("hud-level");
+    const hudScore = document.getElementById("hud-score");
+    const hudLives = document.getElementById("hud-lives");
+    const btnMute = document.getElementById("btn-mute");
+
+    const screenStart = document.getElementById("screen-start");
+    const screenQuiz = document.getElementById("screen-quiz");
+    const screenLevelClear = document.getElementById("screen-level-clear");
+    const screenWin = document.getElementById("screen-win");
+    const screenGameOver = document.getElementById("screen-gameover");
+
+    const quizQuestion = document.getElementById("quiz-question");
+    const quizOptions = document.getElementById("quiz-options");
+    const quizFeedback = document.getElementById("quiz-feedback");
+
+    // Web Audio API (Efek suara retro)
+    let audioCtx = null;
+    let muted = false;
+
+    function playTone(freq, type = "square", duration = 0.1, gainVal = 0.08) {
+      if (muted) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
     }
 
-    init() {
-        if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioCtx();
-        }
-        if (this.ctx.state === 'suspended') {
-            this.ctx.resume();
-        }
-    }
-
-    toggleMute() {
-        this.muted = !this.muted;
-        return this.muted;
-    }
-
-    playTone(freq, duration, type = 'square', startTime = 0, slideTo = null, volume = 0.07) {
-        if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime + startTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (slideTo !== null) {
-            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-        }
-        gain.gain.setValueAtTime(volume, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
-    }
-
-    jump() {
-        this.init();
-        this.playTone(230, 0.15, 'square', 0, 560, 0.06);
-    }
-
-    coin() {
-        this.init();
-        this.playTone(880, 0.07, 'sine', 0, null, 0.08);
-        this.playTone(1320, 0.18, 'sine', 0.07, null, 0.08);
-    }
-
-    bump() {
-        this.init();
-        this.playTone(170, 0.09, 'triangle', 0, 90, 0.1);
-    }
-
-    calmStomp() {
-        this.init();
-        this.playTone(320, 0.08, 'sine', 0, 520, 0.08);
-        this.playTone(520, 0.14, 'sine', 0.06, 760, 0.07);
-    }
-
-    hurt() {
-        this.init();
-        this.playTone(280, 0.12, 'sawtooth', 0, 170, 0.06);
-        this.playTone(180, 0.2, 'sawtooth', 0.1, 100, 0.06);
-    }
-
-    win() {
-        this.init();
-        const notes = [523, 659, 784, 1047, 784, 1047];
-        notes.forEach((n, i) => {
-            this.playTone(n, i === notes.length - 1 ? 0.35 : 0.12, 'triangle', i * 0.12, null, 0.08);
-        });
-    }
-
-    gameOver() {
-        this.init();
-        const notes = [392, 330, 262, 220];
-        notes.forEach((n, i) => {
-            this.playTone(n, 0.22, 'triangle', i * 0.18, n * 0.9, 0.07);
-        });
-    }
-}
-
-const audio = new RetroAudio();
-
-// ============================================================================
-// BANK KONTEN EDUKASI BK (KONTROL EMOSI)
-// ============================================================================
-const REFLECTION_BANK = [
-    {
-        level: 0,
-        title: "Teknik Napas 4-7-8",
-        desc: "Saat jantung berdebar karena marah atau cemas, apa langkah pertama yang paling tepat?",
-        options: [
-            { text: "Tarik napas 4 detik, tahan 7 detik, hembuskan 8 detik", correct: true },
-            { text: "Langsung berteriak agar lega", correct: false }
-        ],
-        tip: "Benar! Teknik napas 4-7-8 mengirim sinyal tenang ke otak dan menurunkan detak jantung."
-    },
-    {
-        level: 0,
-        title: "Jeda 5 Detik",
-        desc: "Mengapa kita perlu mengambil jeda 5 detik sebelum membalas ucapan yang menyakitkan?",
-        options: [
-            { text: "Agar bisa berpikir jernih dan memilih respons yang baik", correct: true },
-            { text: "Supaya bisa mencari balasan yang lebih pedas", correct: false }
-        ],
-        tip: "Tepat sekali! Jeda 5 detik mencegah kita menyesal karena bertindak impulsif."
-    },
-    {
-        level: 0,
-        title: "Mengenali Pemicu Emosi",
-        desc: "Merasakan marah atau sedih sebenarnya adalah hal yang...",
-        options: [
-            { text: "Wajar, yang penting bagaimana cara kita mengekspresikannya", correct: true },
-            { text: "Salah besar dan harus selalu dipendam rapat", correct: false }
-        ],
-        tip: "Hebat! Semua emosi itu wajar. Mengakuinya adalah langkah awal mengontrol emosi."
-    },
-    {
-        level: 1,
-        title: "Reframing Pikiran Positif",
-        desc: "Saat teman mengejek hasil kerjamu, pikiran mana yang membantu kamu tetap tenang?",
-        options: [
-            { text: "\"Masukan ini bisa membuatku belajar lebih baik lagi.\"", correct: true },
-            { text: "\"Semua orang memang benci padaku!\"", correct: false }
-        ],
-        tip: "Keren! Reframing membantu kita mengubah sudut pandang negatif menjadi lebih sehat."
-    },
-    {
-        level: 1,
-        title: "Komunikasi Asertif",
-        desc: "Teman sekelas memotong antreanmu. Bagaimana cara menegur dengan kepala dingin?",
-        options: [
-            { text: "\"Maaf ya, aku sudah antre duluan. Boleh bergantian?\"", correct: true },
-            { text: "Langsung mendorongnya keluar dari barisan", correct: false }
-        ],
-        tip: "Bagus! Komunikasi asertif menyampaikan perasaan secara tegas namun tetap sopan."
-    },
-    {
-        level: 1,
-        title: "Mencari Dukungan",
-        desc: "Jika masalah dengan teman terasa terlalu berat diselesaikan sendiri, apa yang sebaiknya dilakukan?",
-        options: [
-            { text: "Bercerita kepada Guru BK, wali kelas, atau orang tua", correct: true },
-            { text: "Menyebarkan masalah tersebut di media sosial", correct: false }
-        ],
-        tip: "Tepat! Meminta bantuan orang dewasa yang dipercaya adalah tanda keberanian, bukan kelemahan."
-    }
-];
-
-let quizPoolIndex = 0;
-
-// ============================================================================
-// KONFIGURASI KANVAS & FISIKA
-// ============================================================================
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-
-const VIEW_W = 800;
-const VIEW_H = 450;
-canvas.width = VIEW_W;
-canvas.height = VIEW_H;
-
-const TILE = 40;
-const GRAVITY = 0.56;
-const MAX_FALL = 13;
-
-// UI Refs
-const uiScore = document.getElementById('ui-score');
-const uiCoins = document.getElementById('ui-coins');
-const uiLevel = document.getElementById('ui-level');
-const uiLives = document.getElementById('ui-lives');
-const muteBtn = document.getElementById('mute-btn');
-
-const startOverlay = document.getElementById('start-overlay');
-const quizOverlay = document.getElementById('quiz-overlay');
-const levelClearOverlay = document.getElementById('level-clear-overlay');
-const victoryOverlay = document.getElementById('victory-overlay');
-const gameoverOverlay = document.getElementById('gameover-overlay');
-
-// ============================================================================
-// DESAIN LEVEL (2 LEVEL)
-// Legend:
-// 'G' = Tanah/Rumput, 'B' = Bata, '?' = Kotak Refleksi, 'C' = Bintang Tenang
-// 'I' = Pipa/Penghalang
-// 'R' = Si Marah (Merah, cepat), 'O' = Si Panik (Oranye), 'V' = Pikiran Negatif (Ungu)
-// 'F' = Zona Tenang (Bendera Finish), 'P' = Posisi Awal Siswa
-// ============================================================================
-const LEVELS = [
-    {
-        name: "1: KESADARAN",
-        sky: "#67c5ff",
-        hillColor: "#34a853",
-        map: [
-            "                                                                ",
-            "                                                                ",
-            "                                                                ",
-            "                                                                ",
-            "                                                                ",
-            "                 C C C                   ? ?                    ",
-            "        ?       B?B?B                   B   B         F         ",
-            "                              II                      F         ",
-            "           O          C     C II   R          O       F         ",
-            "   P     BBBB       GGGG   GGGG  BBBBBB     GGGG    GGGG        ",
-            "GGGGGGGGGGGGGG  GGGGGGGG   GGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGG",
-            "GGGGGGGGGGGGGG  GGGGGGGG   GGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGG"
-        ]
-    },
-    {
-        name: "2: RELASI",
-        sky: "#4ea8de",
-        hillColor: "#2a9d8f",
-        map: [
-            "                                                                      ",
-            "                                                                      ",
-            "                                                                      ",
-            "                               C C C                                  ",
-            "                 ?            BBBBBBB         ?                       ",
-            "        C C     B?B     C                 C  B?B      C               ",
-            "       BBBBB           BBB      ?        BBB   II     B         F     ",
-            "                   R         V      O          II     B         F     ",
-            "   P     ?   O   GGGG     GGGGGG  GGGG   R    ?     BBB   V     F     ",
-            "GGGGGGG GGG GGG  GGGG     GGGGGG  GGGG  GGGG GGG   BBBB  GGGG  GGGG   ",
-            "GGGGGGG GGG GGG  GGGG     GGGGGG  GGGG  GGGG GGG   BBBB  GGGG  GGGGGGG",
-            "GGGGGGG GGG GGG  GGGG     GGGGGG  GGGG  GGGG GGG   BBBB  GGGG  GGGGGGG"
-        ]
-    }
-];
-
-// ============================================================================
-// VARIABEL STATE GAME
-// ============================================================================
-let gameState = 'menu'; // 'menu', 'playing', 'quiz', 'levelclear', 'victory', 'gameover'
-let currentLevelIdx = 0;
-let score = 0;
-let starsCount = 0;
-let lives = 3;
-let cameraX = 0;
-let animTime = 0;
-let levelWidth = 0;
-
-let tiles = [];
-let enemies = [];
-let coins = [];
-let particles = [];
-let floatingPopups = [];
-let bubbles = [];
-let clouds = [];
-let flagPos = { x: 0, y: 0 };
-
-const player = {
-    x: 80,
-    y: 200,
-    w: 28,
-    h: 38,
-    vx: 0,
-    vy: 0,
-    speed: 4.3,
-    jumpForce: -12.6,
-    onGround: false,
-    facing: 1,
-    invulnTimer: 0,
-    runFrame: 0
-};
-
-const keys = { left: false, right: false, jump: false };
-
-// ============================================================================
-// INISIALISASI LEVEL
-// ============================================================================
-function loadLevel(idx, keepStats = true) {
-    currentLevelIdx = idx;
-    const levelData = LEVELS[idx];
-    tiles = [];
-    enemies = [];
-    coins = [];
-    particles = [];
-    floatingPopups = [];
-    bubbles = [];
-    cameraX = 0;
-    flagPos = { x: 0, y: 0 };
-
-    if (!keepStats) {
-        score = 0;
-        starsCount = 0;
-        lives = 3;
-        quizPoolIndex = 0;
-    }
-
-    const rows = levelData.map.length;
-    const cols = Math.max(...levelData.map.map(r => r.length));
-    levelWidth = cols * TILE;
-
-    for (let r = 0; r < rows; r++) {
-        const line = levelData.map[r];
-        for (let c = 0; c < line.length; c++) {
-            const ch = line[c];
-            const x = c * TILE;
-            const y = r * TILE;
-
-            if (ch === 'G') {
-                const above = r > 0 ? levelData.map[r - 1][c] : ' ';
-                tiles.push({ x, y, w: TILE, h: TILE, type: 'ground', topGrass: above !== 'G' });
-            } else if (ch === 'B') {
-                tiles.push({ x, y, w: TILE, h: TILE, type: 'brick', bumpY: 0 });
-            } else if (ch === 'I') {
-                tiles.push({ x, y, w: TILE, h: TILE, type: 'pipe' });
-            } else if (ch === '?') {
-                tiles.push({ x, y, w: TILE, h: TILE, type: 'question', used: false, bumpY: 0 });
-            } else if (ch === 'C') {
-                coins.push({ x: x + TILE / 2, y: y + TILE / 2, r: 10, collected: false });
-            } else if (ch === 'R' || ch === 'O' || ch === 'V') {
-                const typeMap = {
-                    'R': { label: 'Marah', color: '#ef4444', speed: -2.0 },
-                    'O': { label: 'Panik', color: '#f97316', speed: -1.4 },
-                    'V': { label: 'Negatif', color: '#8b5cf6', speed: -1.2 }
-                };
-                const cfg = typeMap[ch];
-                enemies.push({
-                    x: x + 4, y: y + 6, w: 32, h: 34,
-                    vx: cfg.speed, vy: 0,
-                    kind: ch, label: cfg.label, color: cfg.color,
-                    alive: true
-                });
-            } else if (ch === 'P') {
-                player.x = x;
-                player.y = y - player.h;
-                player.vx = 0;
-                player.vy = 0;
-                player.invulnTimer = 0;
-            } else if (ch === 'F') {
-                if (flagPos.x === 0 || x !== flagPos.x) {
-                    flagPos = { x: x + TILE / 2, y: y };
-                } else {
-                    flagPos.y = Math.min(flagPos.y, y);
-                }
-            }
-        }
-    }
-
-    clouds = [];
-    for (let i = 0; i < 12; i++) {
-        clouds.push({
-            x: Math.random() * levelWidth,
-            y: 24 + Math.random() * 105,
-            s: 0.7 + Math.random() * 0.7,
-            speed: 0.18 + Math.random() * 0.22
-        });
-    }
-
-    updateHUD();
-}
-
-function updateHUD() {
-    uiScore.textContent = String(score).padStart(5, '0');
-    uiCoins.textContent = String(starsCount).padStart(2, '0');
-    uiLevel.textContent = LEVELS[currentLevelIdx].name;
-    uiLives.textContent = '😌'.repeat(Math.max(0, lives)) + '😓'.repeat(Math.max(0, 3 - lives));
-}
-
-function addPopup(x, y, text, color = '#fde047') {
-    floatingPopups.push({ x, y, text, color, life: 55 });
-}
-
-function spawnParticles(x, y, color, count = 8) {
-    for (let i = 0; i < count; i++) {
-        particles.push({
-            x, y,
-            vx: (Math.random() - 0.5) * 5.5,
-            vy: (Math.random() - 0.8) * 5.5,
-            size: 4 + Math.random() * 4,
-            color,
-            life: 26 + Math.random() * 14
-        });
-    }
-}
-
-// ============================================================================
-// POP-UP KOTAK REFLEKSI BK (MINI-QUIZ)
-// ============================================================================
-function openReflectionQuiz() {
-    gameState = 'quiz';
-    keys.left = false;
-    keys.right = false;
-    keys.jump = false;
-
-    const levelItems = REFLECTION_BANK.filter(q => q.level === currentLevelIdx);
-    const q = levelItems[quizPoolIndex % levelItems.length];
-    quizPoolIndex++;
-
-    document.getElementById('quiz-title').textContent = q.title;
-    document.getElementById('quiz-desc').textContent = q.desc;
-
-    const optionsEl = document.getElementById('quiz-options');
-    const feedbackEl = document.getElementById('quiz-feedback');
-    const continueBtn = document.getElementById('quiz-continue-btn');
-
-    optionsEl.innerHTML = '';
-    feedbackEl.classList.add('hidden');
-    continueBtn.classList.add('hidden');
-
-    q.options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.className = 'quiz-opt';
-        btn.textContent = opt.text;
-        btn.addEventListener('click', () => {
-            const allBtns = optionsEl.querySelectorAll('.quiz-opt');
-            allBtns.forEach(b => b.disabled = true);
-
-            if (opt.correct) {
-                btn.classList.add('correct');
-                score += 100;
-                audio.coin();
-                feedbackEl.className = 'mt-3 p-2.5 rounded-lg text-xs sm:text-sm font-medium bg-emerald-100 text-emerald-900 border border-emerald-300';
-                feedbackEl.textContent = `🌟 ${q.tip} (+100 Skor Ketenangan)`;
-            } else {
-                btn.classList.add('wrong');
-                audio.bump();
-                feedbackEl.className = 'mt-3 p-2.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-100 text-amber-900 border border-amber-300';
-                feedbackEl.textContent = `💡 Kurang tepat. ${q.tip}`;
-            }
-            updateHUD();
-            continueBtn.classList.remove('hidden');
-        });
-        optionsEl.appendChild(btn);
+    btnMute.addEventListener("click", () => {
+      muted = !muted;
+      btnMute.textContent = muted ? "🔇" : "🔊";
     });
 
-    quizOverlay.classList.remove('hidden');
-}
+    // Bank Mini-Kuis Kontrol Emosi
+    const EMOTION_QUIZZES = [
+      {
+        q: "Saat teman mengejekmu di kelas dan dadamu terasa panas, langkah pertama yang paling tepat adalah...",
+        options: [
+          "Langsung membalas dengan berteriak",
+          "Jeda 5 detik dan tarik napas dalam sebelum merespons",
+          "Menyimpan dendam tanpa cerita ke siapa pun"
+        ],
+        correct: 1,
+        tip: "Tepat! Jeda 5 detik memberi waktu otak berpikir lebih jernih."
+      },
+      {
+        q: "Teknik pernapasan 4-7-8 membantu kita saat merasa...",
+        options: [
+          "Panik, cemas, atau terlalu tegang",
+          "Sedang sangat mengantuk di pagi hari",
+          "Ingin berlari lebih cepat"
+        ],
+        correct: 0,
+        tip: "Benar! Tarik 4 detik, tahan 7 detik, hembuskan 8 detik membuat detak jantung tenang."
+      },
+      {
+        q: "Jika kamu punya masalah berat yang sulit diselesaikan sendiri, siapa tempat bercerita yang aman di sekolah?",
+        options: [
+          "Guru BK atau wali kelas",
+          "Menyebarkannya di kolom komentar media sosial",
+          "Memendamnya sendirian sampai stres"
+        ],
+        correct: 0,
+        tip: "Bagus! Guru BK selalu siap mendengarkan dan menjaga kerahasiaanmu."
+      },
+      {
+        q: "Mengubah pikiran 'Aku pasti gagal' menjadi 'Aku sedang belajar dan bisa mencoba lagi' disebut...",
+        options: [
+          "Menyerah",
+          "Reframing (mengubah sudut pandang positif)",
+          "Menyalahkan orang lain"
+        ],
+        correct: 1,
+        tip: "Keren! Reframing membantumu tetap optimis menghadapi tantangan."
+      }
+    ];
 
-document.getElementById('quiz-continue-btn').addEventListener('click', () => {
-    quizOverlay.classList.add('hidden');
-    gameState = 'playing';
-});
+    // Input State
+    const keys = { left: false, right: false, jump: false };
 
-// ============================================================================
-// DETEKSI TABRAKAN (AABB)
-// ============================================================================
-function rectIntersect(a, b) {
-    return a.x < b.x + b.w &&
-           a.x + a.w > b.x &&
-           a.y < b.y + b.h &&
-           a.y + a.h > b.y;
-}
-
-// ============================================================================
-// UPDATE LOGIKA GAME
-// ============================================================================
-function update() {
-    animTime += 1;
-
-    for (const cl of clouds) {
-        cl.x -= cl.speed;
-        if (cl.x < -120) cl.x = levelWidth + 80;
-    }
-
-    if (gameState !== 'playing') return;
-
-    // Gerak Pemain
-    let moveDir = 0;
-    if (keys.left) moveDir -= 1;
-    if (keys.right) moveDir += 1;
-
-    if (moveDir !== 0) {
-        player.vx = moveDir * player.speed;
-        player.facing = moveDir;
-        if (player.onGround) player.runFrame += 0.25;
-    } else {
-        player.vx *= 0.72;
-        if (Math.abs(player.vx) < 0.1) player.vx = 0;
-        player.runFrame = 0;
-    }
-
-    if (keys.jump && player.onGround) {
-        player.vy = player.jumpForce;
-        player.onGround = false;
-        audio.jump();
-    }
-
-    player.vy = Math.min(MAX_FALL, player.vy + GRAVITY);
-
-    // Tabrakan Horizontal
-    player.x += player.vx;
-    if (player.x < 0) player.x = 0;
-    if (player.x + player.w > levelWidth) player.x = levelWidth - player.w;
-
-    for (const t of tiles) {
-        if (rectIntersect(player, t)) {
-            if (player.vx > 0) player.x = t.x - player.w;
-            else if (player.vx < 0) player.x = t.x + t.w;
-            player.vx = 0;
-        }
-    }
-
-    // Tabrakan Vertikal
-    player.y += player.vy;
-    player.onGround = false;
-
-    for (const t of tiles) {
-        if (t.bumpY && t.bumpY < 0) t.bumpY += 1.5;
-        if (rectIntersect(player, t)) {
-            if (player.vy > 0) {
-                player.y = t.y - player.h;
-                player.vy = 0;
-                player.onGround = true;
-            } else if (player.vy < 0) {
-                player.y = t.y + t.h;
-                player.vy = 0;
-                if (t.type === 'question' && !t.used) {
-                    t.used = true;
-                    t.bumpY = -10;
-                    starsCount += 1;
-                    audio.coin();
-                    spawnParticles(t.x + TILE / 2, t.y, '#38bdf8', 10);
-                    updateHUD();
-                    openReflectionQuiz();
-                } else if (t.type === 'brick') {
-                    t.bumpY = -6;
-                    audio.bump();
-                }
-            }
-        }
-    }
-
-    if (player.y > VIEW_H + 80) {
-        loseLife();
-    }
-
-    if (player.invulnTimer > 0) player.invulnTimer--;
-
-    // Bintang Tenang (Koin Napas)
-    for (const c of coins) {
-        if (c.collected) continue;
-        const coinBox = { x: c.x - c.r, y: c.y - c.r, w: c.r * 2, h: c.r * 2 };
-        if (rectIntersect(player, coinBox)) {
-            c.collected = true;
-            starsCount += 1;
-            score += 50;
-            audio.coin();
-            addPopup(c.x, c.y - 10, '+50 Tenang', '#6ee7b7');
-            spawnParticles(c.x, c.y, '#fde047', 6);
-            updateHUD();
-        }
-    }
-
-    // Musuh Emosi Negatif
-    for (const e of enemies) {
-        if (!e.alive) continue;
-
-        e.vy = Math.min(MAX_FALL, e.vy + GRAVITY);
-        e.x += e.vx;
-
-        let hitWall = false;
-        if (e.x < 0 || e.x + e.w > levelWidth) hitWall = true;
-        for (const t of tiles) {
-            if (rectIntersect(e, t)) {
-                if (e.vx > 0) e.x = t.x - e.w;
-                else e.x = t.x + t.w;
-                hitWall = true;
-            }
-        }
-        if (hitWall) e.vx *= -1;
-
-        e.y += e.vy;
-        for (const t of tiles) {
-            if (rectIntersect(e, t) && e.vy > 0) {
-                e.y = t.y - e.h;
-                e.vy = 0;
-            }
-        }
-
-        if (rectIntersect(player, e)) {
-            const playerBottom = player.y + player.h;
-            const enemyMid = e.y + e.h * 0.55;
-            if (player.vy > 0 && playerBottom < enemyMid + 12) {
-                // Meredam emosi negatif menjadi gelembung tenang!
-                e.alive = false;
-                player.vy = -8.8;
-                score += 150;
-                audio.calmStomp();
-                bubbles.push({
-                    x: e.x + e.w / 2,
-                    y: e.y + e.h / 2,
-                    r: 18,
-                    vy: -1.6,
-                    life: 70
-                });
-                addPopup(e.x + e.w / 2, e.y - 6, 'Tenang! +150', '#bae6fd');
-                updateHUD();
-            } else if (player.invulnTimer <= 0) {
-                loseLife();
-            }
-        }
-    }
-
-    // Gelembung Tenang melayang ke atas
-    for (let i = bubbles.length - 1; i >= 0; i--) {
-        const b = bubbles[i];
-        b.y += b.vy;
-        b.x += Math.sin(animTime * 0.1 + i) * 0.6;
-        b.life--;
-        if (b.life <= 0) bubbles.splice(i, 1);
-    }
-
-    // Bendera Finish (Zona Tenang)
-    const flagBox = { x: flagPos.x - 16, y: flagPos.y, w: 32, h: 160 };
-    if (rectIntersect(player, flagBox)) {
-        score += 300;
-        audio.win();
-        updateHUD();
-        if (currentLevelIdx + 1 < LEVELS.length) {
-            gameState = 'levelclear';
-            document.getElementById('clear-stats').textContent =
-                `Skor Ketenangan: ${score}  |  Bintang: ${starsCount}`;
-            levelClearOverlay.classList.remove('hidden');
-        } else {
-            gameState = 'victory';
-            document.getElementById('victory-stats').textContent =
-                `Skor Ketenangan Akhir: ${score}  |  Total Bintang: ${starsCount}`;
-            document.getElementById('reflection-saved').classList.add('hidden');
-            victoryOverlay.classList.remove('hidden');
-        }
-    }
-
-    // Partikel & Popup
-    for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.22;
-        p.life--;
-        if (p.life <= 0) particles.splice(i, 1);
-    }
-
-    for (let i = floatingPopups.length - 1; i >= 0; i--) {
-        const fp = floatingPopups[i];
-        fp.y -= 0.9;
-        fp.life--;
-        if (fp.life <= 0) floatingPopups.splice(i, 1);
-    }
-
-    const targetCamX = player.x - VIEW_W * 0.35;
-    cameraX = Math.max(0, Math.min(levelWidth - VIEW_W, targetCamX));
-}
-
-function loseLife() {
-    lives -= 1;
-    audio.hurt();
-    updateHUD();
-
-    if (lives <= 0) {
-        gameState = 'gameover';
-        audio.gameOver();
-        document.getElementById('gameover-stats').textContent =
-            `Skor Ketenangan: ${score}  |  Bintang: ${starsCount}`;
-        gameoverOverlay.classList.remove('hidden');
-    } else {
-        loadLevel(currentLevelIdx, true);
-        player.invulnTimer = 95;
-    }
-}
-
-// ============================================================================
-// RENDER GRAFIS
-// ============================================================================
-function draw() {
-    const levelData = LEVELS[currentLevelIdx];
-
-    ctx.fillStyle = levelData.sky;
-    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-
-    // Bukit latar belakang
-    ctx.fillStyle = levelData.hillColor;
-    for (let i = 0; i < 8; i++) {
-        const hx = ((i * 260) - cameraX * 0.28) % levelWidth;
-        ctx.beginPath();
-        ctx.arc(hx, VIEW_H - 40, 115, Math.PI, 0);
-        ctx.fill();
-    }
-
-    ctx.save();
-    ctx.translate(-Math.floor(cameraX), 0);
-
-    // Awan
-    for (const cl of clouds) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        const cw = 60 * cl.s;
-        const ch = 22 * cl.s;
-        ctx.beginPath();
-        ctx.arc(cl.x, cl.y, ch * 0.7, 0, Math.PI * 2);
-        ctx.arc(cl.x + cw * 0.35, cl.y - ch * 0.3, ch * 0.85, 0, Math.PI * 2);
-        ctx.arc(cl.x + cw * 0.7, cl.y, ch * 0.65, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    // Tiles
-    for (const t of tiles) {
-        if (t.x + t.w < cameraX - 40 || t.x > cameraX + VIEW_W + 40) continue;
-        const ty = t.y + (t.bumpY || 0);
-
-        if (t.type === 'ground') {
-            ctx.fillStyle = '#92400e';
-            ctx.fillRect(t.x, ty, t.w, t.h);
-            ctx.fillStyle = '#78350f';
-            ctx.fillRect(t.x + 6, ty + 16, 10, 6);
-            ctx.fillRect(t.x + 24, ty + 28, 10, 6);
-            if (t.topGrass) {
-                ctx.fillStyle = '#10b981';
-                ctx.fillRect(t.x, ty, t.w, 12);
-                ctx.fillStyle = '#34d399';
-                ctx.fillRect(t.x, ty, t.w, 4);
-            }
-        } else if (t.type === 'brick') {
-            ctx.fillStyle = '#d97706';
-            ctx.fillRect(t.x, ty, t.w, t.h);
-            ctx.strokeStyle = '#78350f';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(t.x + 1, ty + 1, t.w - 2, t.h - 2);
-            ctx.beginPath();
-            ctx.moveTo(t.x, ty + t.h / 2);
-            ctx.lineTo(t.x + t.w, ty + t.h / 2);
-            ctx.stroke();
-        } else if (t.type === 'pipe') {
-            ctx.fillStyle = '#059669';
-            ctx.fillRect(t.x + 2, ty, t.w - 4, t.h);
-            ctx.fillStyle = '#34d399';
-            ctx.fillRect(t.x + 7, ty, 6, t.h);
-            ctx.strokeStyle = '#064e3b';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(t.x + 2, ty, t.w - 4, t.h);
-        } else if (t.type === 'question') {
-            ctx.fillStyle = t.used ? '#64748b' : '#38bdf8';
-            ctx.fillRect(t.x, ty, t.w, t.h);
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 3;
-            ctx.strokeRect(t.x + 1.5, ty + 1.5, t.w - 3, t.h - 3);
-            if (!t.used) {
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 20px "Press Start 2P", monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText('?', t.x + t.w / 2 + 1, ty + 29);
-                ctx.fillStyle = '#fef08a';
-                ctx.fillText('?', t.x + t.w / 2, ty + 28);
-            }
-        }
-    }
-
-    // Bendera Zona Tenang
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(flagPos.x - 4, flagPos.y - 10, 8, 170);
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.arc(flagPos.x, flagPos.y - 12, 9, 0, Math.PI * 2);
-    ctx.fill();
-    const wave = Math.sin(animTime * 0.08) * 3;
-    ctx.fillStyle = '#10b981';
-    ctx.beginPath();
-    ctx.moveTo(flagPos.x + 4, flagPos.y - 4);
-    ctx.lineTo(flagPos.x + 72, flagPos.y + 16 + wave);
-    ctx.lineTo(flagPos.x + 4, flagPos.y + 38);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 9px Inter, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('TENANG', flagPos.x + 8, flagPos.y + 20 + wave * 0.3);
-
-    // Bintang Tenang
-    for (const c of coins) {
-        if (c.collected) continue;
-        const pulse = 1 + Math.sin(animTime * 0.1 + c.x * 0.05) * 0.12;
-        drawStar(c.x, c.y, 5, c.r * pulse, c.r * 0.5 * pulse, '#fde047', '#ca8a04');
-    }
-
-    // Musuh Emosi Negatif
-    for (const e of enemies) {
-        if (!e.alive) continue;
-        drawEmotionEnemy(e);
-    }
-
-    // Gelembung Tenang
-    for (const b of bubbles) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, b.life / 70);
-        ctx.fillStyle = 'rgba(186, 230, 253, 0.55)';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(b.x - 5, b.y - 5, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-    }
-
-    // Pemain (Siswa SMP - Laskar Tenang)
-    if (player.invulnTimer <= 0 || Math.floor(animTime / 4) % 2 === 0) {
-        drawStudentPlayer(player);
-    }
-
-    // Partikel
-    for (const p of particles) {
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
-    }
-
-    // Popup teks
-    ctx.font = 'bold 12px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    for (const fp of floatingPopups) {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillText(fp.text, fp.x + 1, fp.y + 1);
-        ctx.fillStyle = fp.color;
-        ctx.fillText(fp.text, fp.x, fp.y);
-    }
-
-    ctx.restore();
-}
-
-function drawStar(cx, cy, spikes, outerR, innerR, fill, stroke) {
-    let rot = (Math.PI / 2) * 3;
-    const step = Math.PI / spikes;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - outerR);
-    for (let i = 0; i < spikes; i++) {
-        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
-        rot += step;
-        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
-        rot += step;
-    }
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-}
-
-function drawEmotionEnemy(e) {
-    ctx.save();
-    ctx.translate(e.x + e.w / 2, e.y + e.h / 2);
-
-    // Tubuh awan/blob emosi
-    ctx.fillStyle = e.color;
-    ctx.beginPath();
-    ctx.arc(0, 0, e.w / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Ekspresi mata
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(-9, -6, 6, 6);
-    ctx.fillRect(3, -6, 6, 6);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-7, -4, 3, 3);
-    ctx.fillRect(5, -4, 3, 3);
-
-    // Alis tegas
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-10, -10);
-    ctx.lineTo(-3, -7);
-    ctx.moveTo(10, -10);
-    ctx.lineTo(3, -7);
-    ctx.stroke();
-
-    // Label kecil di atas kepala
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 9px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(e.label, 0, -20);
-
-    ctx.restore();
-}
-
-function drawStudentPlayer(p) {
-    ctx.save();
-    ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
-    ctx.scale(p.facing, 1);
-
-    // Rambut
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-11, -19, 22, 9);
-    // Wajah
-    ctx.fillStyle = '#fed7aa';
-    ctx.fillRect(-9, -11, 18, 12);
-    // Mata tenang
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(2, -8, 3, 4);
-    // Senyum
-    ctx.fillStyle = '#b45309';
-    ctx.fillRect(1, -2, 6, 2);
-
-    // Seragam SMP (Kemeja Putih & Celana/Rok Biru Tua)
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(-10, 1, 20, 9);
-    // Dasi biru SMP
-    ctx.fillStyle = '#1d4ed8';
-    ctx.fillRect(1, 2, 3, 7);
-    // Celana biru tua SMP
-    ctx.fillStyle = '#1e3a8a';
-    ctx.fillRect(-10, 10, 20, 6);
-
-    // Sepatu hitam (animasi lari)
-    const swing = p.onGround ? Math.sin(p.runFrame * 2) * 5 : 4;
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-9 + swing, 15, 8, 5);
-    ctx.fillRect(2 - swing, 15, 8, 5);
-
-    ctx.restore();
-}
-
-// ============================================================================
-// GAME LOOP
-// ============================================================================
-function gameLoop() {
-    update();
-    draw();
-    requestAnimationFrame(gameLoop);
-}
-
-// ============================================================================
-// KONTROL KEYBOARD & LAYAR SENTUH
-// ============================================================================
-window.addEventListener('keydown', (e) => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
-        e.preventDefault();
-    }
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
-    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowLeft", "KeyA"].includes(e.code)) keys.left = true;
+      if (["ArrowRight", "KeyD"].includes(e.code)) keys.right = true;
+      if (["ArrowUp", "KeyW", "Space"].includes(e.code)) {
         keys.jump = true;
-        audio.init();
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (["ArrowLeft", "KeyA"].includes(e.code)) keys.left = false;
+      if (["ArrowRight", "KeyD"].includes(e.code)) keys.right = false;
+      if (["ArrowUp", "KeyW", "Space"].includes(e.code)) keys.jump = false;
+    });
+
+    function bindTouch(id, keyName) {
+      const el = document.getElementById(id);
+      const start = (e) => { e.preventDefault(); keys[keyName] = true; };
+      const end = (e) => { e.preventDefault(); keys[keyName] = false; };
+      el.addEventListener("mousedown", start);
+      el.addEventListener("mouseup", end);
+      el.addEventListener("mouseleave", end);
+      el.addEventListener("touchstart", start, { passive: false });
+      el.addEventListener("touchend", end, { passive: false });
     }
-});
+    bindTouch("btn-left", "left");
+    bindTouch("btn-right", "right");
+    bindTouch("btn-jump", "jump");
 
-window.addEventListener('keyup', (e) => {
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
-    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false;
-});
+    // Game State
+    const GRAVITY = 0.65;
+    let gameState = "start"; // start, playing, quiz, levelClear, win, gameover
+    let currentLevel = 0;
+    let score = 0;
+    let lives = 3;
+    let cameraX = 0;
+    let bubbles = [];
 
-function bindTouchButton(id, keyName) {
-    const btn = document.getElementById(id);
-    const press = (e) => {
-        e.preventDefault();
-        keys[keyName] = true;
-        btn.classList.add('active');
-        audio.init();
+    const player = {
+      x: 80, y: 360, w: 36, h: 48,
+      vx: 0, vy: 0, onGround: false, facing: 1, invuln: 0
     };
-    const release = (e) => {
-        e.preventDefault();
-        keys[keyName] = false;
-        btn.classList.remove('active');
-    };
-    btn.addEventListener('touchstart', press, { passive: false });
-    btn.addEventListener('touchend', release, { passive: false });
-    btn.addEventListener('touchcancel', release, { passive: false });
-    btn.addEventListener('mousedown', press);
-    btn.addEventListener('mouseup', release);
-    btn.addEventListener('mouseleave', release);
-}
 
-bindTouchButton('btn-left', 'left');
-bindTouchButton('btn-right', 'right');
-bindTouchButton('btn-jump', 'jump');
+    // Data 2 Level
+    function createLevels() {
+      return [
+        {
+          name: "Jalur Kesadaran",
+          width: 2400,
+          platforms: [
+            { x: 0, y: 460, w: 720, h: 80 },
+            { x: 820, y: 460, w: 580, h: 80 },
+            { x: 1500, y: 460, w: 900, h: 80 },
+            { x: 260, y: 350, w: 120, h: 24 },
+            { x: 520, y: 300, w: 140, h: 24 },
+            { x: 980, y: 340, w: 140, h: 24 },
+            { x: 1260, y: 280, w: 120, h: 24 },
+            { x: 1700, y: 330, w: 160, h: 24 }
+          ],
+          qBlocks: [
+            { x: 300, y: 230, w: 40, h: 40, hit: false, quizIdx: 0 },
+            { x: 1030, y: 220, w: 40, h: 40, hit: false, quizIdx: 1 }
+          ],
+          coins: [
+            { x: 280, y: 310, got: false }, { x: 330, y: 310, got: false },
+            { x: 560, y: 260, got: false }, { x: 610, y: 260, got: false },
+            { x: 1000, y: 300, got: false }, { x: 1060, y: 300, got: false },
+            { x: 1740, y: 290, got: false }, { x: 1800, y: 290, got: false }
+          ],
+          enemies: [
+            { x: 460, y: 424, w: 36, h: 36, vx: 1.4, minX: 380, maxX: 660, type: "Si Marah", color: "#ef4444", alive: true },
+            { x: 1120, y: 424, w: 36, h: 36, vx: -1.6, minX: 860, maxX: 1320, type: "Si Panik", color: "#f97316", alive: true },
+            { x: 1880, y: 424, w: 36, h: 36, vx: 1.8, minX: 1580, maxX: 2050, type: "Pikiran Negatif", color: "#a855f7", alive: true }
+          ],
+          goal: { x: 2220, y: 300, w: 18, h: 160 }
+        },
+        {
+          name: "Tantangan Relasi",
+          width: 2600,
+          platforms: [
+            { x: 0, y: 460, w: 540, h: 80 },
+            { x: 650, y: 420, w: 360, h: 120 },
+            { x: 1120, y: 460, w: 460, h: 80 },
+            { x: 1690, y: 420, w: 320, h: 120 },
+            { x: 2100, y: 460, w: 500, h: 80 },
+            { x: 280, y: 330, w: 140, h: 24 },
+            { x: 760, y: 290, w: 150, h: 24 },
+            { x: 1260, y: 320, w: 140, h: 24 },
+            { x: 1800, y: 280, w: 130, h: 24 }
+          ],
+          qBlocks: [
+            { x: 330, y: 210, w: 40, h: 40, hit: false, quizIdx: 2 },
+            { x: 1310, y: 200, w: 40, h: 40, hit: false, quizIdx: 3 }
+          ],
+          coins: [
+            { x: 300, y: 290, got: false }, { x: 360, y: 290, got: false },
+            { x: 790, y: 250, got: false }, { x: 850, y: 250, got: false },
+            { x: 1290, y: 280, got: false }, { x: 1350, y: 280, got: false },
+            { x: 1830, y: 240, got: false }, { x: 1890, y: 240, got: false }
+          ],
+          enemies: [
+            { x: 360, y: 424, w: 36, h: 36, vx: 1.8, minX: 220, maxX: 490, type: "Si Marah", color: "#ef4444", alive: true },
+            { x: 780, y: 384, w: 36, h: 36, vx: 2.0, minX: 670, maxX: 960, type: "Si Panik", color: "#f97316", alive: true },
+            { x: 1320, y: 424, w: 36, h: 36, vx: -2.1, minX: 1140, maxX: 1520, type: "Pikiran Negatif", color: "#a855f7", alive: true },
+            { x: 1840, y: 384, w: 36, h: 36, vx: 2.0, minX: 1710, maxX: 1960, type: "Si Marah", color: "#ef4444", alive: true }
+          ],
+          goal: { x: 2420, y: 300, w: 18, h: 160 }
+        }
+      ];
+    }
 
-// Tombol UI
-document.getElementById('start-btn').addEventListener('click', () => {
-    audio.init();
-    startOverlay.classList.add('hidden');
-    loadLevel(0, false);
-    gameState = 'playing';
-});
+    let levels = createLevels();
 
-document.getElementById('next-level-btn').addEventListener('click', () => {
-    levelClearOverlay.classList.add('hidden');
-    loadLevel(currentLevelIdx + 1, true);
-    gameState = 'playing';
-});
+    function updateHUD() {
+      hudLevel.textContent = `Level ${currentLevel + 1}/${levels.length}`;
+      hudScore.textContent = `Skor: ${score}`;
+      hudLives.textContent = lives > 0 ? "😌".repeat(lives) : "😓";
+    }
 
-document.getElementById('save-reflection-btn').addEventListener('click', () => {
-    document.getElementById('reflection-saved').classList.remove('hidden');
-    audio.coin();
-});
+    function resetPlayer() {
+      player.x = 80;
+      player.y = 360;
+      player.vx = 0;
+      player.vy = 0;
+      player.onGround = false;
+      player.invuln = 60;
+      cameraX = 0;
+    }
 
-document.getElementById('play-again-win-btn').addEventListener('click', () => {
-    victoryOverlay.classList.add('hidden');
-    loadLevel(0, false);
-    gameState = 'playing';
-});
+    function showOnly(screen) {
+      [screenStart, screenQuiz, screenLevelClear, screenWin, screenGameOver].forEach(s => s.classList.add("hidden"));
+      if (screen) screen.classList.remove("hidden");
+    }
 
-document.getElementById('retry-btn').addEventListener('click', () => {
-    gameoverOverlay.classList.add('hidden');
-    loadLevel(0, false);
-    gameState = 'playing';
-});
+    function startGame() {
+      levels = createLevels();
+      currentLevel = 0;
+      score = 0;
+      lives = 3;
+      bubbles = [];
+      resetPlayer();
+      updateHUD();
+      gameState = "playing";
+      showOnly(null);
+      playTone(520, "triangle", 0.14);
+    }
 
-muteBtn.addEventListener('click', () => {
-    audio.init();
-    const isMuted = audio.toggleMute();
-    muteBtn.textContent = isMuted ? '🔇' : '🔊';
-});
+    document.getElementById("btn-start").addEventListener("click", startGame);
+    document.getElementById("btn-play-again").addEventListener("click", startGame);
+    document.getElementById("btn-retry").addEventListener("click", startGame);
 
-window.onload = function () {
-    loadLevel(0, false);
-    gameLoop();
-};
-</script>
+    document.getElementById("btn-next-level").addEventListener("click", () => {
+      currentLevel++;
+      resetPlayer();
+      bubbles = [];
+      updateHUD();
+      gameState = "playing";
+      showOnly(null);
+      playTone(620, "triangle", 0.14);
+    });
+
+    function openQuiz(quizIdx) {
+      gameState = "quiz";
+      keys.left = keys.right = keys.jump = false;
+      const data = EMOTION_QUIZZES[quizIdx % EMOTION_QUIZZES.length];
+      quizQuestion.textContent = data.q;
+      quizFeedback.textContent = "";
+      quizOptions.innerHTML = "";
+
+      data.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-btn";
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (idx === data.correct) {
+            score += 100;
+            quizFeedback.style.color = "#4ade80";
+            quizFeedback.textContent = `✅ ${data.tip} (+100 Skor Ketenangan)`;
+            playTone(760, "triangle", 0.2);
+          } else {
+            quizFeedback.style.color = "#facc15";
+            quizFeedback.textContent = `💡 Hampir tepat! ${data.tip}`;
+            playTone(300, "sine", 0.2);
+          }
+          updateHUD();
+          setTimeout(() => {
+            showOnly(null);
+            gameState = "playing";
+          }, 1400);
+        };
+        quizOptions.appendChild(btn);
+      });
+
+      showOnly(screenQuiz);
+    }
+
+    function rectsOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function isNearEnemy() {
+      const lvl = levels[currentLevel];
+      return lvl.enemies.some(e => e.alive && Math.abs((e.x + e.w / 2) - (player.x + player.w / 2)) < 110);
+    }
+
+    function update() {
+      if (gameState !== "playing") return;
+      const lvl = levels[currentLevel];
+
+      if (player.invuln > 0) player.invuln--;
+
+      // Gerak horizontal
+      if (keys.left) {
+        player.vx = -4.5;
+        player.facing = -1;
+      } else if (keys.right) {
+        player.vx = 4.5;
+        player.facing = 1;
+      } else {
+        player.vx *= 0.8;
+        if (Math.abs(player.vx) < 0.1) player.vx = 0;
+      }
+
+      // Lompat
+      if (keys.jump && player.onGround) {
+        player.vy = -13.5;
+        player.onGround = false;
+        playTone(440, "square", 0.08, 0.05);
+      }
+
+      player.vy += GRAVITY;
+      player.x += player.vx;
+      if (player.x < 0) player.x = 0;
+      if (player.x + player.w > lvl.width) player.x = lvl.width - player.w;
+
+      // Tabrakan vertikal dengan platform & qBlock
+      player.y += player.vy;
+      player.onGround = false;
+
+      const solids = [...lvl.platforms, ...lvl.qBlocks];
+      for (const s of solids) {
+        if (rectsOverlap(player, s)) {
+          if (player.vy > 0 && player.y + player.h - player.vy <= s.y + 12) {
+            player.y = s.y - player.h;
+            player.vy = 0;
+            player.onGround = true;
+          } else if (player.vy < 0 && player.y - player.vy >= s.y + s.h - 12) {
+            player.y = s.y + s.h;
+            player.vy = 0;
+            if (s.quizIdx !== undefined && !s.hit) {
+              s.hit = true;
+              playTone(660, "triangle", 0.15);
+              openQuiz(s.quizIdx);
+              return;
+            }
+          }
+        }
+      }
+
+      // Jatuh ke jurang
+      if (player.y > canvas.height + 60) {
+        loseLife();
+        return;
+      }
+
+      // Koin
+      for (const c of lvl.coins) {
+        if (!c.got && rectsOverlap(player, { x: c.x - 10, y: c.y - 10, w: 20, h: 20 })) {
+          c.got = true;
+          score += 20;
+          updateHUD();
+          playTone(880, "sine", 0.09, 0.07);
+        }
+      }
+
+      // Musuh emosi negatif
+      for (const e of lvl.enemies) {
+        if (!e.alive) continue;
+        e.x += e.vx;
+        if (e.x < e.minX || e.x + e.w > e.maxX) e.vx *= -1;
+
+        if (rectsOverlap(player, e)) {
+          if (player.vy > 0 && player.y + player.h - player.vy <= e.y + 16) {
+            e.alive = false;
+            player.vy = -10;
+            score += 50;
+            updateHUD();
+            playTone(580, "triangle", 0.12);
+            for (let i = 0; i < 6; i++) {
+              bubbles.push({
+                x: e.x + e.w / 2,
+                y: e.y + e.h / 2,
+                vx: (Math.random() - 0.5) * 4,
+                vy: -Math.random() * 4 - 1,
+                life: 40
+              });
+            }
+          } else if (player.invuln === 0) {
+            loseLife();
+            return;
+          }
+        }
+      }
+
+      // Gelembung tenang
+      bubbles.forEach(b => {
+        b.x += b.vx;
+        b.y += b.vy;
+        b.life--;
+      });
+      bubbles = bubbles.filter(b => b.life > 0);
+
+      // Bendera Zona Tenang (Finish)
+      if (rectsOverlap(player, lvl.goal)) {
+        playTone(720, "triangle", 0.25);
+        if (currentLevel < levels.length - 1) {
+          gameState = "levelClear";
+          showOnly(screenLevelClear);
+        } else {
+          gameState = "win";
+          document.getElementById("win-score").textContent = `Total Skor Ketenangan kamu: ${score}`;
+          showOnly(screenWin);
+        }
+      }
+
+      // Kamera mengikuti pemain
+      cameraX = Math.max(0, Math.min(player.x - canvas.width * 0.35, lvl.width - canvas.width));
+    }
+
+    function loseLife() {
+      lives--;
+      updateHUD();
+      playTone(200, "sawtooth", 0.22, 0.08);
+      if (lives <= 0) {
+        gameState = "gameover";
+        showOnly(screenGameOver);
+      } else {
+        resetPlayer();
+      }
+    }
+
+    // Gambar karakter siswa SMP (support sprite sheet eksternal + fallback Canvas 2D)
+    function drawSmpCharacter(p, mood = "calm") {
+      if (p.invuln > 0 && Math.floor(p.invuln / 5) % 2 === 0) return;
+
+      ctx.save();
+      ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+      if (p.facing < 0) ctx.scale(-1, 1);
+
+      if (playerSprite.complete && playerSprite.naturalWidth > 0) {
+        const frames = 4;
+        const fw = playerSprite.naturalWidth / frames;
+        const fh = playerSprite.naturalHeight;
+        const frameIdx = !p.onGround ? 2 : (Math.abs(p.vx) > 0.2 ? Math.floor(Date.now() / 120) % frames : 0);
+        ctx.drawImage(playerSprite, frameIdx * fw, 0, fw, fh, -p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+        return;
+      }
+
+      const swing = p.onGround && Math.abs(p.vx) > 0.2 ? Math.sin(Date.now() / 90) * 6 : 0;
+
+      // Celana/rok biru SMP & sepatu hitam
+      ctx.fillStyle = "#1d4ed8";
+      ctx.fillRect(-11, 6, 22, 12);
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(-11 + swing * 0.4, 16, 9, 6);
+      ctx.fillRect(2 - swing * 0.4, 16, 9, 6);
+
+      // Kemeja putih & dasi biru SMP
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(-12, -8, 24, 16);
+      ctx.fillStyle = "#1e3a8a";
+      ctx.fillRect(-2, -7, 4, 13);
+
+      // Kepala & rambut siswa SMP
+      ctx.fillStyle = "#fcd3a1";
+      ctx.beginPath();
+      ctx.arc(0, -18, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#1f2937";
+      ctx.beginPath();
+      ctx.arc(0, -21, 11.5, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      // Ekspresi wajah sesuai kondisi emosi
+      ctx.strokeStyle = "#111827";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      if (mood === "stressed") {
+        ctx.moveTo(-7, -23); ctx.lineTo(-2, -20);
+        ctx.moveTo(7, -23); ctx.lineTo(2, -20);
+        ctx.arc(0, -13, 3, Math.PI, 0);
+      } else {
+        ctx.arc(-4, -19, 1.5, 0, Math.PI * 2);
+        ctx.arc(4, -19, 1.5, 0, Math.PI * 2);
+        ctx.moveTo(-4, -14); ctx.quadraticCurveTo(0, -10, 4, -14);
+      }
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function render() {
+      const lvl = levels[currentLevel];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Awan dekoratif
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      for (let i = 0; i < 6; i++) {
+        const cx = ((i * 260) - cameraX * 0.25) % (canvas.width + 200);
+        ctx.beginPath();
+        ctx.arc(cx, 80 + (i % 2) * 35, 28, 0, Math.PI * 2);
+        ctx.arc(cx + 26, 74 + (i % 2) * 35, 24, 0, Math.PI * 2);
+        ctx.arc(cx + 50, 84 + (i % 2) * 35, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(-cameraX, 0);
+
+      // Platform
+      for (const p of lvl.platforms) {
+        ctx.fillStyle = "#15803d";
+        ctx.fillRect(p.x, p.y, p.w, 12);
+        ctx.fillStyle = "#92400e";
+        ctx.fillRect(p.x, p.y + 12, p.w, p.h - 12);
+      }
+
+      // Kotak Refleksi (?)
+      for (const q of lvl.qBlocks) {
+        ctx.fillStyle = q.hit ? "#64748b" : "#facc15";
+        ctx.fillRect(q.x, q.y, q.w, q.h);
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(q.x, q.y, q.w, q.h);
+        ctx.fillStyle = q.hit ? "#e2e8f0" : "#78350f";
+        ctx.font = "bold 24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(q.hit ? "✓" : "?", q.x + q.w / 2, q.y + 29);
+      }
+
+      // Koin
+      for (const c of lvl.coins) {
+        if (c.got) continue;
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Musuh Emosi Negatif
+      for (const e of lvl.enemies) {
+        if (!e.alive) continue;
+        ctx.fillStyle = e.color;
+        ctx.beginPath();
+        ctx.roundRect(e.x, e.y, e.w, e.h, 8);
+        ctx.fill();
+
+        // Mata marah
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(e.x + 7, e.y + 11, 7, 7);
+        ctx.fillRect(e.x + 22, e.y + 11, 7, 7);
+        ctx.fillStyle = "#111";
+        ctx.fillRect(e.x + 10, e.y + 13, 3, 3);
+        ctx.fillRect(e.x + 25, e.y + 13, 3, 3);
+
+        // Label kecil
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(e.type, e.x + e.w / 2, e.y - 6);
+      }
+
+      // Gelembung tenang
+      for (const b of bubbles) {
+        ctx.fillStyle = `rgba(56, 189, 248, ${b.life / 40})`;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Bendera Zona Tenang
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(lvl.goal.x, lvl.goal.y, 8, lvl.goal.h);
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.moveTo(lvl.goal.x + 8, lvl.goal.y);
+      ctx.lineTo(lvl.goal.x + 82, lvl.goal.y + 28);
+      ctx.lineTo(lvl.goal.x + 8, lvl.goal.y + 56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Zona Tenang", lvl.goal.x + 10, lvl.goal.y - 10);
+
+      // Pemain (Anak SMP)
+      drawSmpCharacter(player, isNearEnemy() ? "stressed" : "calm");
+
+      ctx.restore();
+    }
+
+    function loop() {
+      update();
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    updateHUD();
+    loop();
+  </script>
 </body>
 </html>
