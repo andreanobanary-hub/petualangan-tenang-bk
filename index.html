@@ -8,7 +8,7 @@
     :root {
       --bg-sky: #60a5fa;
       --bg-sky-bottom: #bae6fd;
-      --ui-bg: rgba(15, 23, 42, 0.85);
+      --ui-bg: rgba(15, 23, 42, 0.92);
       --accent: #facc15;
       --calm: #22c55e;
       --danger: #ef4444;
@@ -35,7 +35,7 @@
 
     header {
       width: 100%;
-      max-width: 900px;
+      max-width: 920px;
       padding: 10px 14px;
       display: flex;
       justify-content: space-between;
@@ -60,8 +60,9 @@
 
     .hud {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
       font-size: 0.85rem;
       font-weight: 700;
     }
@@ -78,15 +79,27 @@
       color: #fff;
       border: 1px solid #475569;
       border-radius: 8px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    button.icon-btn.resume-btn {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+    }
+
+    button.icon-btn.exit-btn {
+      background: #7f1d1d;
+      border-color: #f87171;
+      color: #fee2e2;
     }
 
     #game-wrap {
       position: relative;
       width: 100%;
-      max-width: 900px;
+      max-width: 920px;
       aspect-ratio: 16 / 9;
       background: linear-gradient(180deg, var(--bg-sky), var(--bg-sky-bottom));
       overflow: hidden;
@@ -110,8 +123,9 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 10;
+      overflow-y: auto;
     }
 
     .overlay.hidden {
@@ -121,33 +135,77 @@
     .overlay h2 {
       margin: 0 0 8px;
       color: var(--accent);
-      font-size: 1.5rem;
+      font-size: 1.45rem;
     }
 
     .overlay p {
-      max-width: 520px;
+      max-width: 560px;
       margin: 6px 0;
       line-height: 1.45;
       color: #e2e8f0;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+    }
+
+    .player-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .player-form input,
+    .player-form select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #64748b;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 14px;
     }
 
     .btn-primary {
-      margin-top: 14px;
       background: var(--calm);
       color: #052e16;
       border: none;
-      padding: 10px 22px;
+      padding: 10px 20px;
       border-radius: 10px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       box-shadow: 0 4px 0 #15803d;
     }
 
-    .btn-primary:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #15803d;
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #64748b;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: #991b1b;
+      color: #fee2e2;
+      border: 1px solid #f87171;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
     }
 
     .quiz-options {
@@ -177,7 +235,7 @@
 
     .touch-controls {
       width: 100%;
-      max-width: 900px;
+      max-width: 920px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -193,8 +251,8 @@
     }
 
     .ctrl-btn {
-      width: 64px;
-      height: 52px;
+      width: 68px;
+      height: 54px;
       border-radius: 12px;
       border: 2px solid #475569;
       background: #0f172a;
@@ -205,25 +263,141 @@
     }
 
     .ctrl-btn.jump {
-      width: 118px;
+      width: 120px;
       background: #2563eb;
       border-color: #60a5fa;
       font-size: 0.95rem;
     }
 
-    .ctrl-btn:active {
+    /* Panel Rekap Resume Siswa */
+    #resume-panel {
+      width: 100%;
+      max-width: 920px;
+      margin-top: 14px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    #resume-panel.hidden {
+      display: none;
+    }
+
+    .kop-surat {
+      display: none;
+      text-align: center;
+      border-bottom: 3px double #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      color: #0f172a;
+    }
+
+    .kop-surat h3, .kop-surat h4, .kop-surat p {
+      margin: 2px 0;
+    }
+
+    .resume-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .resume-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      background: #0f172a;
+    }
+
+    th, td {
+      border: 1px solid #475569;
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    th {
       background: #334155;
-      transform: scale(0.96);
+      color: #f8fafc;
+    }
+
+    .del-row-btn {
+      background: #7f1d1d;
+      color: #fee2e2;
+      border: 1px solid #f87171;
+      border-radius: 6px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+
+    .signature-grid {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 28px;
+      color: #0f172a;
+      font-size: 0.88rem;
+      text-align: center;
     }
 
     footer {
       width: 100%;
-      max-width: 900px;
+      max-width: 920px;
       text-align: center;
-      padding: 10px 14px 16px;
+      padding: 12px 14px 20px;
       font-size: 0.78rem;
       color: #94a3b8;
       line-height: 1.45;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        color: #0f172a;
+      }
+      header, #game-wrap, .touch-controls, footer, .no-print {
+        display: none !important;
+      }
+      #resume-panel {
+        display: block !important;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: #fff;
+      }
+      .kop-surat, .signature-grid {
+        display: grid;
+      }
+      .kop-surat {
+        display: block;
+      }
+      table {
+        background: #fff;
+        color: #0f172a;
+        font-size: 0.8rem;
+      }
+      th {
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+      th, td {
+        border-color: #0f172a;
+      }
     }
   </style>
 </head>
@@ -238,7 +412,9 @@
       <div class="badge" id="hud-level">Level 1/2</div>
       <div class="badge" id="hud-score">Skor: 0</div>
       <div class="badge" id="hud-lives">😌😌😌</div>
+      <button class="icon-btn resume-btn" id="btn-resume" title="Resume Siswa">Resume (<span id="resume-count">0</span>)</button>
       <button class="icon-btn" id="btn-mute" title="Suara">🔊</button>
+      <button class="icon-btn exit-btn" id="btn-exit" title="Selesai / Keluar">Keluar</button>
     </div>
   </header>
 
@@ -248,9 +424,24 @@
     <!-- Menu Awal -->
     <div id="screen-start" class="overlay">
       <h2>Petualangan Tenang</h2>
-      <p>Bantu siswa SMP menjaga ketenangan! Kumpulkan koin, sundul kotak <strong>?</strong> untuk membuka tips kontrol emosi, dan lompati <strong>Si Marah</strong>, <strong>Si Panik</strong>, serta <strong>Pikiran Negatif</strong> untuk mengubahnya menjadi gelembung tenang.</p>
-      <p style="font-size:0.82rem;color:#93c5fd;">Kontrol: <strong>A / D</strong> atau Panah Kiri/Kanan • <strong>Spasi / W / Atas</strong> untuk Lompat</p>
-      <button class="btn-primary" id="btn-start">MULAI PETUALANGAN</button>
+      <p>Isi nama &amp; kelas terlebih dahulu agar sesi bermain tercatat otomatis pada <strong>Resume BK</strong> yang dapat dicetak PDF.</p>
+      <div class="player-form">
+        <input type="text" id="input-nama" placeholder="Nama Siswa (contoh: Budi Santoso)" maxlength="50" />
+        <select id="input-kelas">
+          <option value="VII A">Kelas VII A</option>
+          <option value="VII B">Kelas VII B</option>
+          <option value="VII C">Kelas VII C</option>
+          <option value="VIII A">Kelas VIII A</option>
+          <option value="VIII B">Kelas VIII B</option>
+          <option value="VIII C">Kelas VIII C</option>
+        </select>
+      </div>
+      <p id="start-summary" class="hidden" style="color:#86efac;font-weight:700;"></p>
+      <div class="action-row">
+        <button class="btn-primary" id="btn-start">MULAI PETUALANGAN</button>
+        <button class="btn-secondary" id="btn-open-resume-overlay">LIHAT RESUME PDF</button>
+        <button class="btn-secondary" id="btn-close-tab">TUTUP / SELESAI</button>
+      </div>
     </div>
 
     <!-- Modal Kuis Refleksi Emosi -->
@@ -259,34 +450,42 @@
       <p id="quiz-question"></p>
       <div class="quiz-options" id="quiz-options"></div>
       <p id="quiz-feedback" style="font-weight:700;margin-top:10px;"></p>
+      <div class="action-row">
+        <button class="btn-secondary" id="btn-quiz-exit">Selesai &amp; Simpan Resume</button>
+      </div>
     </div>
 
     <!-- Level Selesai -->
     <div id="screen-level-clear" class="overlay hidden">
       <h2>Zona Tenang Tercapai!</h2>
       <p id="level-clear-msg">Hebat! Kamu berhasil mengendalikan emosi dan melewati tantangan level ini.</p>
-      <button class="btn-primary" id="btn-next-level">LEVEL BERIKUTNYA</button>
+      <div class="action-row">
+        <button class="btn-primary" id="btn-next-level">LEVEL BERIKUTNYA</button>
+        <button class="btn-secondary" id="btn-level-done">Selesai &amp; Simpan Resume</button>
+      </div>
     </div>
 
     <!-- Menang / Refleksi ARKA -->
     <div id="screen-win" class="overlay hidden">
       <h2>Misi Selesai! Kamu Hebat!</h2>
       <p id="win-score"></p>
-      <p style="font-size:0.86rem;background:#1e293b;padding:10px 14px;border-radius:10px;border:1px solid #475569;text-align:left;max-width:540px;">
-        <strong>Refleksi ARKA:</strong><br/>
-        • <strong>Aktivitas:</strong> Apa tantangan emosi paling sulit yang kamu temui?<br/>
-        • <strong>Refleksi:</strong> Bagaimana perasaanmu saat berhasil meredamnya?<br/>
-        • <strong>Konseptualisasi:</strong> Teknik apa (napas 4-7-8, jeda 5 detik, bicara baik) yang paling cocok untukmu?<br/>
-        • <strong>Aplikasi:</strong> Kapan kamu akan mempraktikkannya di kelas atau di rumah?
+      <p style="font-size:0.84rem;background:#1e293b;padding:10px 14px;border-radius:10px;border:1px solid #475569;text-align:left;max-width:540px;">
+        <strong>Refleksi ARKA:</strong> Aktivitas → Refleksi → Konseptualisasi → Aplikasi kontrol emosi (napas 4-7-8, jeda 5 detik, bicara ke Guru BK).
       </p>
-      <button class="btn-primary" id="btn-play-again">MAIN LAGI</button>
+      <div class="action-row">
+        <button class="btn-primary" id="btn-play-again">MAIN LAGI</button>
+        <button class="btn-secondary" id="btn-win-done">Selesai &amp; Cetak PDF</button>
+      </div>
     </div>
 
     <!-- Game Over -->
     <div id="screen-gameover" class="overlay hidden">
       <h2 style="color:#f87171;">Perlu Jeda Sejenak</h2>
-      <p>Tidak apa-apa! Tarik napas dalam-dalam lewat hidung, tahan 4 detik, lalu hembuskan pelan. Kamu bisa mencoba lagi.</p>
-      <button class="btn-primary" id="btn-retry">MAIN LAGI</button>
+      <p>Tarik napas dalam-dalam lewat hidung, tahan 4 detik, lalu hembuskan pelan. Kamu bisa mencoba lagi.</p>
+      <div class="action-row">
+        <button class="btn-primary" id="btn-retry">MAIN LAGI</button>
+        <button class="btn-secondary" id="btn-over-done">Selesai &amp; Simpan Resume</button>
+      </div>
     </div>
   </div>
 
@@ -298,6 +497,57 @@
     <button class="ctrl-btn jump" id="btn-jump">LOMPAT</button>
   </div>
 
+  <!-- Panel Resume Siswa + Cetak PDF -->
+  <section id="resume-panel" class="hidden">
+    <div class="kop-surat">
+      <h4>PEMERINTAH KABUPATEN BANYUMAS</h4>
+      <h3>SMP NEGERI 2 PEKUNCEN</h3>
+      <p>Jl. Raya Cikawung–Pekuncen, Kec. Pekuncen, Kab. Banyumas, Jawa Tengah</p>
+      <p><strong>RESUME LAYANAN BIMBINGAN KONSELING — GAME PETUALANGAN TENANG</strong></p>
+    </div>
+
+    <div class="resume-header">
+      <h2>Resume Siswa yang Sudah Bermain</h2>
+      <div class="action-row no-print" style="margin-top:0;">
+        <button class="btn-primary" id="btn-print-pdf">Cetak / Simpan PDF</button>
+        <button class="btn-danger" id="btn-reset-resume">Reset Resume</button>
+        <button class="btn-secondary" id="btn-hide-resume">Tutup Panel</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Siswa</th>
+            <th>Kelas</th>
+            <th>Level</th>
+            <th>Skor</th>
+            <th>Sisa Nyawa</th>
+            <th>Status</th>
+            <th>Waktu</th>
+            <th class="no-print">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="resume-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="signature-grid">
+      <div>
+        <p>Mengetahui,<br/>Kepala SMP Negeri 2 Pekuncen</p>
+        <br/><br/>
+        <p><strong><u>ANI NURHAYATI, S.Pd., M.Pd</u></strong><br/>NIP 19800419 200604 2 005</p>
+      </div>
+      <div>
+        <p>Pekuncen, <span id="print-date"></span><br/>Guru Bimbingan Konseling</p>
+        <br/><br/>
+        <p><strong><u>ANDRIYONO, S.Pd</u></strong><br/>NIP 19800222 200501 1 007</p>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <strong>Layanan Bimbingan Konseling (BK) SMP Negeri 2 Pekuncen</strong> • Kab. Banyumas<br/>
     Guru BK: <strong>Andriyono, S.Pd</strong> (NIP 19800222 200501 1 007) •
@@ -305,18 +555,24 @@
   </footer>
 
   <script>
+    const STORAGE_KEY = "petualangan_tenang_resume_smpn2pekuncen_v1";
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    // Opsional: Sprite sheet eksternal (letakkan di ./assets/siswa-smp-sheet.png pada repo GitHub)
     const playerSprite = new Image();
     playerSprite.src = "./assets/siswa-smp-sheet.png";
 
-    // UI Elements
     const hudLevel = document.getElementById("hud-level");
     const hudScore = document.getElementById("hud-score");
     const hudLives = document.getElementById("hud-lives");
-    const btnMute = document.getElementById("btn-mute");
+    const resumeCountEl = document.getElementById("resume-count");
+    const resumePanel = document.getElementById("resume-panel");
+    const resumeTbody = document.getElementById("resume-tbody");
+    const printDateEl = document.getElementById("print-date");
+
+    const inputNama = document.getElementById("input-nama");
+    const inputKelas = document.getElementById("input-kelas");
+    const startSummary = document.getElementById("start-summary");
 
     const screenStart = document.getElementById("screen-start");
     const screenQuiz = document.getElementById("screen-quiz");
@@ -328,9 +584,9 @@
     const quizOptions = document.getElementById("quiz-options");
     const quizFeedback = document.getElementById("quiz-feedback");
 
-    // Web Audio API (Efek suara retro)
     let audioCtx = null;
     let muted = false;
+    let sessionSaved = false;
 
     function playTone(freq, type = "square", duration = 0.1, gainVal = 0.08) {
       if (muted) return;
@@ -347,12 +603,100 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    btnMute.addEventListener("click", () => {
+    document.getElementById("btn-mute").addEventListener("click", (e) => {
       muted = !muted;
-      btnMute.textContent = muted ? "🔇" : "🔊";
+      e.currentTarget.textContent = muted ? "🔇" : "🔊";
     });
 
-    // Bank Mini-Kuis Kontrol Emosi
+    // Resume CRUD (localStorage)
+    function loadResume() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveResumeList(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderResume();
+    }
+
+    function recordSession(statusText) {
+      if (sessionSaved) return;
+      const nama = (inputNama.value || "").trim() || "Siswa SMP";
+      const kelas = inputKelas.value || "VII A";
+      const list = loadResume();
+      list.unshift({
+        id: Date.now(),
+        nama,
+        kelas,
+        level: `${currentLevel + 1}/${levels.length}`,
+        score,
+        lives,
+        status: statusText,
+        waktu: new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" })
+      });
+      sessionSaved = true;
+      saveResumeList(list);
+    }
+
+    function deleteResumeRow(id) {
+      const list = loadResume().filter(item => item.id !== id);
+      saveResumeList(list);
+    }
+
+    function renderResume() {
+      const list = loadResume();
+      resumeCountEl.textContent = String(list.length);
+      printDateEl.textContent = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+      if (list.length === 0) {
+        resumeTbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#94a3b8;">Belum ada data siswa yang tercatat.</td></tr>`;
+        return;
+      }
+
+      resumeTbody.innerHTML = list.map((item, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(item.nama)}</td>
+          <td>${escapeHtml(item.kelas)}</td>
+          <td>${escapeHtml(item.level)}</td>
+          <td><strong>${item.score}</strong></td>
+          <td>${item.lives}</td>
+          <td>${escapeHtml(item.status)}</td>
+          <td>${escapeHtml(item.waktu)}</td>
+          <td class="no-print"><button class="del-row-btn" onclick="deleteResumeRow(${item.id})">Hapus</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function openResumePanel() {
+      resumePanel.classList.remove("hidden");
+      renderResume();
+      resumePanel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("btn-resume").addEventListener("click", openResumePanel);
+    document.getElementById("btn-open-resume-overlay").addEventListener("click", openResumePanel);
+    document.getElementById("btn-hide-resume").addEventListener("click", () => resumePanel.classList.add("hidden"));
+
+    document.getElementById("btn-print-pdf").addEventListener("click", () => {
+      renderResume();
+      window.print();
+    });
+
+    document.getElementById("btn-reset-resume").addEventListener("click", () => {
+      if (confirm("Hapus semua data resume siswa yang tersimpan di perangkat ini?")) {
+        saveResumeList([]);
+      }
+    });
+
+    // Kuis emosi
     const EMOTION_QUIZZES = [
       {
         q: "Saat teman mengejekmu di kelas dan dadamu terasa panas, langkah pertama yang paling tepat adalah...",
@@ -396,10 +740,10 @@
       }
     ];
 
-    // Input State
     const keys = { left: false, right: false, jump: false };
 
     window.addEventListener("keydown", (e) => {
+      if (document.activeElement === inputNama) return;
       if (["ArrowLeft", "KeyA"].includes(e.code)) keys.left = true;
       if (["ArrowRight", "KeyD"].includes(e.code)) keys.right = true;
       if (["ArrowUp", "KeyW", "Space"].includes(e.code)) {
@@ -428,9 +772,8 @@
     bindTouch("btn-right", "right");
     bindTouch("btn-jump", "jump");
 
-    // Game State
     const GRAVITY = 0.65;
-    let gameState = "start"; // start, playing, quiz, levelClear, win, gameover
+    let gameState = "start";
     let currentLevel = 0;
     let score = 0;
     let lives = 3;
@@ -442,7 +785,6 @@
       vx: 0, vy: 0, onGround: false, facing: 1, invuln: 0
     };
 
-    // Data 2 Level
     function createLevels() {
       return [
         {
@@ -533,12 +875,34 @@
       if (screen) screen.classList.remove("hidden");
     }
 
+    function finishSession(reason, openPdfPanel = false) {
+      recordSession(reason);
+      keys.left = keys.right = keys.jump = false;
+      gameState = "start";
+      bubbles = [];
+      resetPlayer();
+      startSummary.textContent = `${reason} • Skor: ${score} (tersimpan ke Resume BK)`;
+      startSummary.classList.remove("hidden");
+      showOnly(screenStart);
+      playTone(320, "sine", 0.12, 0.05);
+      if (openPdfPanel) openResumePanel();
+    }
+
+    function tryCloseWindow() {
+      window.close();
+      setTimeout(() => {
+        if (!window.closed) finishSession("Sesi ditutup (kembali ke menu awal)");
+      }, 150);
+    }
+
     function startGame() {
       levels = createLevels();
       currentLevel = 0;
       score = 0;
       lives = 3;
+      sessionSaved = false;
       bubbles = [];
+      startSummary.classList.add("hidden");
       resetPlayer();
       updateHUD();
       gameState = "playing";
@@ -547,8 +911,19 @@
     }
 
     document.getElementById("btn-start").addEventListener("click", startGame);
+    document.getElementById("btn-close-tab").addEventListener("click", tryCloseWindow);
     document.getElementById("btn-play-again").addEventListener("click", startGame);
     document.getElementById("btn-retry").addEventListener("click", startGame);
+
+    document.getElementById("btn-quiz-exit").addEventListener("click", () => finishSession("Keluar saat kuis"));
+    document.getElementById("btn-level-done").addEventListener("click", () => finishSession("Selesai Level 1"));
+    document.getElementById("btn-win-done").addEventListener("click", () => finishSession("Tuntas Misi", true));
+    document.getElementById("btn-over-done").addEventListener("click", () => finishSession("Jeda / Game Over"));
+
+    document.getElementById("btn-exit").addEventListener("click", () => {
+      if (gameState === "start") tryCloseWindow();
+      else finishSession("Keluar lebih awal");
+    });
 
     document.getElementById("btn-next-level").addEventListener("click", () => {
       currentLevel++;
@@ -585,8 +960,10 @@
           }
           updateHUD();
           setTimeout(() => {
-            showOnly(null);
-            gameState = "playing";
+            if (gameState === "quiz") {
+              showOnly(null);
+              gameState = "playing";
+            }
           }, 1400);
         };
         quizOptions.appendChild(btn);
@@ -610,19 +987,10 @@
 
       if (player.invuln > 0) player.invuln--;
 
-      // Gerak horizontal
-      if (keys.left) {
-        player.vx = -4.5;
-        player.facing = -1;
-      } else if (keys.right) {
-        player.vx = 4.5;
-        player.facing = 1;
-      } else {
-        player.vx *= 0.8;
-        if (Math.abs(player.vx) < 0.1) player.vx = 0;
-      }
+      if (keys.left) { player.vx = -4.5; player.facing = -1; }
+      else if (keys.right) { player.vx = 4.5; player.facing = 1; }
+      else { player.vx *= 0.8; if (Math.abs(player.vx) < 0.1) player.vx = 0; }
 
-      // Lompat
       if (keys.jump && player.onGround) {
         player.vy = -13.5;
         player.onGround = false;
@@ -634,7 +1002,6 @@
       if (player.x < 0) player.x = 0;
       if (player.x + player.w > lvl.width) player.x = lvl.width - player.w;
 
-      // Tabrakan vertikal dengan platform & qBlock
       player.y += player.vy;
       player.onGround = false;
 
@@ -658,13 +1025,11 @@
         }
       }
 
-      // Jatuh ke jurang
       if (player.y > canvas.height + 60) {
         loseLife();
         return;
       }
 
-      // Koin
       for (const c of lvl.coins) {
         if (!c.got && rectsOverlap(player, { x: c.x - 10, y: c.y - 10, w: 20, h: 20 })) {
           c.got = true;
@@ -674,7 +1039,6 @@
         }
       }
 
-      // Musuh emosi negatif
       for (const e of lvl.enemies) {
         if (!e.alive) continue;
         e.x += e.vx;
@@ -689,11 +1053,8 @@
             playTone(580, "triangle", 0.12);
             for (let i = 0; i < 6; i++) {
               bubbles.push({
-                x: e.x + e.w / 2,
-                y: e.y + e.h / 2,
-                vx: (Math.random() - 0.5) * 4,
-                vy: -Math.random() * 4 - 1,
-                life: 40
+                x: e.x + e.w / 2, y: e.y + e.h / 2,
+                vx: (Math.random() - 0.5) * 4, vy: -Math.random() * 4 - 1, life: 40
               });
             }
           } else if (player.invuln === 0) {
@@ -703,15 +1064,9 @@
         }
       }
 
-      // Gelembung tenang
-      bubbles.forEach(b => {
-        b.x += b.vx;
-        b.y += b.vy;
-        b.life--;
-      });
+      bubbles.forEach(b => { b.x += b.vx; b.y += b.vy; b.life--; });
       bubbles = bubbles.filter(b => b.life > 0);
 
-      // Bendera Zona Tenang (Finish)
       if (rectsOverlap(player, lvl.goal)) {
         playTone(720, "triangle", 0.25);
         if (currentLevel < levels.length - 1) {
@@ -720,11 +1075,11 @@
         } else {
           gameState = "win";
           document.getElementById("win-score").textContent = `Total Skor Ketenangan kamu: ${score}`;
+          recordSession("Tuntas Misi");
           showOnly(screenWin);
         }
       }
 
-      // Kamera mengikuti pemain
       cameraX = Math.max(0, Math.min(player.x - canvas.width * 0.35, lvl.width - canvas.width));
     }
 
@@ -734,13 +1089,13 @@
       playTone(200, "sawtooth", 0.22, 0.08);
       if (lives <= 0) {
         gameState = "gameover";
+        recordSession("Jeda / Game Over");
         showOnly(screenGameOver);
       } else {
         resetPlayer();
       }
     }
 
-    // Gambar karakter siswa SMP (support sprite sheet eksternal + fallback Canvas 2D)
     function drawSmpCharacter(p, mood = "calm") {
       if (p.invuln > 0 && Math.floor(p.invuln / 5) % 2 === 0) return;
 
@@ -760,20 +1115,17 @@
 
       const swing = p.onGround && Math.abs(p.vx) > 0.2 ? Math.sin(Date.now() / 90) * 6 : 0;
 
-      // Celana/rok biru SMP & sepatu hitam
       ctx.fillStyle = "#1d4ed8";
       ctx.fillRect(-11, 6, 22, 12);
       ctx.fillStyle = "#111827";
       ctx.fillRect(-11 + swing * 0.4, 16, 9, 6);
       ctx.fillRect(2 - swing * 0.4, 16, 9, 6);
 
-      // Kemeja putih & dasi biru SMP
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(-12, -8, 24, 16);
       ctx.fillStyle = "#1e3a8a";
       ctx.fillRect(-2, -7, 4, 13);
 
-      // Kepala & rambut siswa SMP
       ctx.fillStyle = "#fcd3a1";
       ctx.beginPath();
       ctx.arc(0, -18, 11, 0, Math.PI * 2);
@@ -784,7 +1136,6 @@
       ctx.arc(0, -21, 11.5, Math.PI, Math.PI * 2);
       ctx.fill();
 
-      // Ekspresi wajah sesuai kondisi emosi
       ctx.strokeStyle = "#111827";
       ctx.lineWidth = 1.8;
       ctx.beginPath();
@@ -806,7 +1157,6 @@
       const lvl = levels[currentLevel];
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Awan dekoratif
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       for (let i = 0; i < 6; i++) {
         const cx = ((i * 260) - cameraX * 0.25) % (canvas.width + 200);
@@ -820,7 +1170,6 @@
       ctx.save();
       ctx.translate(-cameraX, 0);
 
-      // Platform
       for (const p of lvl.platforms) {
         ctx.fillStyle = "#15803d";
         ctx.fillRect(p.x, p.y, p.w, 12);
@@ -828,7 +1177,6 @@
         ctx.fillRect(p.x, p.y + 12, p.w, p.h - 12);
       }
 
-      // Kotak Refleksi (?)
       for (const q of lvl.qBlocks) {
         ctx.fillStyle = q.hit ? "#64748b" : "#facc15";
         ctx.fillRect(q.x, q.y, q.w, q.h);
@@ -841,7 +1189,6 @@
         ctx.fillText(q.hit ? "✓" : "?", q.x + q.w / 2, q.y + 29);
       }
 
-      // Koin
       for (const c of lvl.coins) {
         if (c.got) continue;
         ctx.fillStyle = "#fbbf24";
@@ -853,30 +1200,24 @@
         ctx.stroke();
       }
 
-      // Musuh Emosi Negatif
       for (const e of lvl.enemies) {
         if (!e.alive) continue;
         ctx.fillStyle = e.color;
         ctx.beginPath();
         ctx.roundRect(e.x, e.y, e.w, e.h, 8);
         ctx.fill();
-
-        // Mata marah
         ctx.fillStyle = "#fff";
         ctx.fillRect(e.x + 7, e.y + 11, 7, 7);
         ctx.fillRect(e.x + 22, e.y + 11, 7, 7);
         ctx.fillStyle = "#111";
         ctx.fillRect(e.x + 10, e.y + 13, 3, 3);
         ctx.fillRect(e.x + 25, e.y + 13, 3, 3);
-
-        // Label kecil
         ctx.fillStyle = "#0f172a";
         ctx.font = "bold 11px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(e.type, e.x + e.w / 2, e.y - 6);
       }
 
-      // Gelembung tenang
       for (const b of bubbles) {
         ctx.fillStyle = `rgba(56, 189, 248, ${b.life / 40})`;
         ctx.beginPath();
@@ -884,7 +1225,6 @@
         ctx.fill();
       }
 
-      // Bendera Zona Tenang
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(lvl.goal.x, lvl.goal.y, 8, lvl.goal.h);
       ctx.fillStyle = "#22c55e";
@@ -899,9 +1239,7 @@
       ctx.textAlign = "center";
       ctx.fillText("Zona Tenang", lvl.goal.x + 10, lvl.goal.y - 10);
 
-      // Pemain (Anak SMP)
       drawSmpCharacter(player, isNearEnemy() ? "stressed" : "calm");
-
       ctx.restore();
     }
 
@@ -912,6 +1250,7 @@
     }
 
     updateHUD();
+    renderResume();
     loop();
   </script>
 </body>
